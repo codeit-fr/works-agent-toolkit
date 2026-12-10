@@ -1,0 +1,20 @@
+{
+  "name": "@codeitfr/works",
+  "version": "0.1.0-experimental.0",
+  "type": "module",
+  "bin": {
+    "works": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "assets/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}
