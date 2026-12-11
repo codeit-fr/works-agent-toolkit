@@ -6,7 +6,7 @@ description: Define the architecture of a new application, choose its technical 
 ## New application
 
 1. Start with the requested technologies and requirements. Find the organization's getting-started guides through `works-knowledge`, including standalone shared bases in the target workspace. If needed, find the architecture knowledge base with `list_knowledge_bases` and list its validated entries through `works-knowledge`.
-2. Consult the validated guides in the linked knowledge bases, requirements, and accepted decisions for the target product when one exists. Identify applicable conventions and architecture options from the guides and the target product's decisions.
+2. Consult the validated guides in the linked knowledge bases, requirements, and accepted decisions for the target product when one exists. Identify applicable conventions and architecture options from the guides and the target product's decisions. When the product has a functional map, use its pillars as a starting point for module boundaries.
 3. Ask the questions that determine which options from the guides apply. Use answers already provided. Once the choices are confirmed, read the full guides for the foundation and selected options. Flag anything still needed for implementation.
 
 ## Existing application
