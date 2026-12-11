@@ -1,6 +1,6 @@
 # Works Agent Toolkit
 
-Works Agent Toolkit installe les skills Works et ajoute les consignes du projet à `AGENTS.md` pour Codex, Claude Code et Mistral Vibe. Les skills utilisent le serveur MCP Works pour accéder aux connaissances, aux exigences et aux tâches du projet. La configuration automatique du MCP reste à ajouter.
+Works Agent Toolkit installe les skills Works, déclare le serveur MCP Works et ajoute les consignes du projet à `AGENTS.md` pour Codex, Claude Code et Mistral Vibe. Les skills utilisent le MCP pour accéder aux connaissances, aux exigences et aux tâches du projet.
 
 ## Tester en local
 
@@ -44,6 +44,8 @@ npx "@codeitfr/works@experimental" init
 ```
 
 `init` installe les skills pour les trois agents et demande la langue des contenus Works. Tu peux renseigner les identifiants du projet tout de suite ou copier le prompt affiché pour que ton agent les complète ensuite directement dans `AGENTS.md`.
+
+Connecte-toi ensuite à Works dans ton agent. Pour Codex, lance `codex mcp login works`. Dans Claude Code, approuve le serveur du projet puis ouvre `/mcp` et sélectionne Works. Dans Mistral Vibe, lance `/mcp login works`.
 
 Pour mettre à jour les skills officiels, lance la commande suivante depuis le même dossier. Elle utilise la version actuellement publiée sous `experimental` et laisse `AGENTS.md` intact.
 

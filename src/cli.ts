@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { cwd, stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline';
 import { prepareAgentsFile, type WorksBinding } from './agents-file.js';
+import { configureWorksMcp, worksSetupPrompt } from './mcp.js';
 import { installSkills } from './skills.js';
 
 async function main(args: string[]): Promise<void> {
@@ -30,6 +31,7 @@ async function main(args: string[]): Promise<void> {
   if (existingChange.status !== 'missing') {
     applyChange(existingChange, agentsPath, originalAgents);
     installSkills(root);
+    configureWorksMcp(root);
     return;
   }
 
@@ -68,7 +70,7 @@ async function main(args: string[]): Promise<void> {
     if (originalAgents !== undefined && change.status === 'changed') {
       const preview = change.content.slice(content.length);
       stdout.write(`\nProposed addition to AGENTS.md\n${preview}\n`);
-      stdout.write('This also installs Works skills for Codex, Claude Code, and Mistral Vibe.\n');
+      stdout.write('This also installs the Works skills and declares the Works MCP server for Codex, Claude Code, and Mistral Vibe.\n');
       if (!/^(y|yes)$/i.test(await ask('Apply this change? [y/N] '))) {
         stdout.write('Installation cancelled.\n');
         return;
@@ -77,9 +79,9 @@ async function main(args: string[]): Promise<void> {
 
     applyChange(change, agentsPath, originalAgents);
     installSkills(root);
+    configureWorksMcp(root);
     if (!binding) {
-      const agentPrompt = readFileSync(new URL('../assets/setup-later-prompt.txt', import.meta.url), 'utf8').trimEnd();
-      stdout.write(`\n${heading('Finish linking your Works project')}\n\nCopy this prompt into your agent:\n\n${agentPrompt}\n\n`);
+      stdout.write(`\n${heading('Finish linking your Works project')}\n\nCopy this prompt into your agent:\n\n${worksSetupPrompt()}\n\n`);
     }
   } finally {
     prompt.close();

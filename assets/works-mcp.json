@@ -1,0 +1,7 @@
+{
+  "url": "https://works.codeit.fr/works-api/mcp",
+  "clientId": "local-assistant",
+  "callbackPort": 8788,
+  "scopes": ["works", "offline_access"],
+  "authorizationMetadataUrl": "https://works.codeit.fr/.well-known/oauth-authorization-server/works-api/oauth"
+}

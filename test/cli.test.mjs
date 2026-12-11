@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'smol-toml';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+const mcpUrl = 'https://works.codeit.fr/works-api/mcp';
 
 function makeRepository(t, initializeGit = true) {
   const cwd = mkdtempSync(join(tmpdir(), 'works-cli-'));
@@ -51,7 +53,7 @@ test('initializes at the Git root and leaves AGENTS.md unchanged on update', (t)
   assert.equal(readdirSync(sharedSkills).length, 10);
   assert.ok(lstatSync(claudeSkills).isSymbolicLink());
   assert.equal(realpathSync(claudeSkills), realpathSync(sharedSkills));
-  assert.equal(existsSync(join(root, '.vibe')), false);
+  assert.equal(existsSync(join(root, '.vibe', 'skills')), false);
   assert.equal(existsSync(configPath), false);
   assert.match(works(root, 'init').stdout, /already contains a Works block/);
 
@@ -77,6 +79,7 @@ test('previews additions, respects cancellation, and preserves local instruction
   assert.equal(readFileSync(agentsPath, 'utf8'), original);
   assert.equal(existsSync(join(root, '.works.json')), false);
   assert.equal(existsSync(join(root, '.agents')), false);
+  assert.equal(existsSync(join(root, '.mcp.json')), false);
 
   const accepted = works(root, 'init', 'y\nexample\n5\n\nFrench\ny\n');
   assert.equal(accepted.status, 0, accepted.stderr);
@@ -144,6 +147,7 @@ test('installs skills and leaves project placeholders for the agent to edit dire
   assert.match(deferred.stdout, /ask your agent to fill them in after installation/);
   assert.match(deferred.stdout, /Copy this prompt into your agent/);
   assert.match(deferred.stdout, /Edit AGENTS\.md directly/);
+  assert.ok(deferred.stdout.includes(mcpUrl));
   assert.doesNotMatch(deferred.stdout, /works init/i);
   assert.doesNotMatch(deferred.stdout, /\u001b/);
   assert.doesNotMatch(deferred.stdout, /Works workspace ID \(instance ID\):/);
@@ -156,6 +160,13 @@ test('installs skills and leaves project placeholders for the agent to edit dire
   assert.doesNotMatch(pendingAgents, /If the Works identifiers below are still placeholders/);
   assert.match(pendingAgents, /Language to use when writing in Works: French/);
   assert.equal(existsSync(join(folder, '.agents', 'skills', 'works-tasks', 'SKILL.md')), true);
+  const codex = parse(readFileSync(join(folder, '.codex', 'config.toml'), 'utf8')).mcp_servers.works;
+  const claude = JSON.parse(readFileSync(join(folder, '.mcp.json'), 'utf8')).mcpServers.works;
+  const [vibe] = parse(readFileSync(join(folder, '.vibe', 'config.toml'), 'utf8')).mcp_servers;
+  for (const server of [codex, claude, vibe]) assert.equal(server.url, mcpUrl);
+  assert.equal(codex.oauth.callback_port, 8788);
+  assert.equal(claude.oauth.clientId, 'local-assistant');
+  assert.equal(vibe.auth.redirect_port, 8788);
 
   const linkedAgents = pendingAgents
     .replace('<WORKS_INSTANCE_ID>', 'example')
@@ -164,6 +175,33 @@ test('installs skills and leaves project placeholders for the agent to edit dire
   writeFileSync(agentsPath, linkedAgents);
   assert.equal(works(folder, 'update').status, 0);
   assert.equal(readFileSync(agentsPath, 'utf8'), linkedAgents);
+});
+
+test('adds Works alongside existing servers and preserves an existing Works entry', (t) => {
+  const folder = makeRepository(t, false);
+  mkdirSync(join(folder, '.codex'));
+  mkdirSync(join(folder, '.vibe'));
+  const codexPath = join(folder, '.codex', 'config.toml');
+  const claudePath = join(folder, '.mcp.json');
+  const vibePath = join(folder, '.vibe', 'config.toml');
+  const codexBefore = '# Keep this comment\n[mcp_servers.docs]\nurl = "https://example.com/mcp"\n';
+  const claudeBefore = '{"mcpServers":{"works":{"type":"http","url":"https://example.com/mcp"}}}\n';
+  const vibeBefore = 'mcp_servers = [{ name = "docs", transport = "http", url = "https://example.com/mcp" }]\n';
+  writeFileSync(codexPath, codexBefore);
+  writeFileSync(claudePath, claudeBefore);
+  writeFileSync(vibePath, vibeBefore);
+
+  const result = works(folder, 'init', 'n\nFrench\n');
+  assert.equal(result.status, 0, result.stderr);
+  const codexAfter = readFileSync(codexPath, 'utf8');
+  const vibeAfter = readFileSync(vibePath, 'utf8');
+  assert.ok(codexAfter.startsWith(codexBefore));
+  assert.equal(parse(codexAfter).mcp_servers.works.url, mcpUrl);
+  assert.equal(readFileSync(claudePath, 'utf8'), claudeBefore);
+  assert.deepEqual(parse(vibeAfter).mcp_servers.map((server) => server.name), ['docs', 'works']);
+  assert.equal(works(folder, 'init').status, 0);
+  assert.equal(readFileSync(codexPath, 'utf8'), codexAfter);
+  assert.equal(readFileSync(vibePath, 'utf8'), vibeAfter);
 });
 
 test('ignores a legacy .works.json during installation and update', (t) => {

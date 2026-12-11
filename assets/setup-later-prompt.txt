@@ -2,6 +2,8 @@ Help me link this folder to its Works project. Read AGENTS.md if present and use
 
 Check that the Works MCP server is available. If it is missing or needs authentication, help me configure it or sign in before continuing.
 
+Use the Works production server at {{mcpUrl}}. It uses the public OAuth client {{clientId}}, local callback port {{callbackPort}}, and scopes {{scopes}}. If needed, use the OAuth discovery URL {{authorizationMetadataUrl}}.
+
 Use the MCP server to find the workspace and project, and a fixed product only if this folder targets one. Show me the proposed names and IDs in a short list and ask me to confirm them.
 
 After I confirm, verify access to the project and any fixed product. Edit AGENTS.md directly to record the workspace and project IDs and the fixed product ID, if any. Replace the placeholders or add the ID lines if they are missing.
