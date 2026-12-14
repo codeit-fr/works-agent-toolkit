@@ -4,7 +4,7 @@ description: Define the vision, or design, review, or reorganize the functional 
 ---
 
 - After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress only when useful.
+- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
 - Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
 
 - Read the product vision with `get_product`, then read the map with `get_product_cartography` or the relevant branch with `get_context`. Inspect neighboring items before adding one.

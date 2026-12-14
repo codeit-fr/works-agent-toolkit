@@ -4,7 +4,7 @@ description: Design and run tests, then record requirement verifications in Work
 ---
 
 - After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress only when useful.
+- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
 - Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
 
 - Read the requirement and its revision with `get_requirement`. Review the history with `list_verifications` when needed, then run the relevant scenarios.

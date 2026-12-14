@@ -4,7 +4,7 @@ description: Find, record, or obtain approval for a product or technical decisio
 ---
 
 - After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress only when useful.
+- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
 - Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
 
 - Use `list_decisions` and read the relevant decision with `get_decision`. State the choice, reasoning, consequences, and limits. Update the same record when the decision still concerns the same topic.

@@ -4,7 +4,7 @@ description: Write or revise verifiable functional requirements for a product in
 ---
 
 - After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress only when useful.
+- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
 - Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
 
 - Read the feature and its requirements with `get_context` or `list_requirements` filtered by `featureId`. Reuse the requirement ID when the expected behavior changes. Attach each requirement to the feature it details; if no feature fits, use `works-mapping` first.
