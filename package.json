@@ -1,6 +1,6 @@
 {
   "name": "@codeitfr/works",
-  "version": "0.1.0-experimental.4",
+  "version": "0.1.0-experimental.5",
   "type": "module",
   "bin": {
     "works": "dist/cli.js"
