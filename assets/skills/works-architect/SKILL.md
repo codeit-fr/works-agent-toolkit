@@ -3,6 +3,10 @@ name: works-architect
 description: Define the architecture of a new application, choose its technical components, or review which contracts to reuse in an existing application.
 ---
 
+- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
+- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress only when useful.
+- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+
 ## New application
 
 1. Start with the requested technologies and requirements. Find the organization's getting-started guides through `works-knowledge`, including standalone shared bases in the target workspace. If needed, find the architecture knowledge base with `list_knowledge_bases` and list its usable entries through `works-knowledge`.
