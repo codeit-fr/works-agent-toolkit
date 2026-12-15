@@ -19,12 +19,18 @@ async function main(args: string[]): Promise<void> {
   }
 
   const root = installationRoot();
+  const agentsPath = join(root, 'AGENTS.md');
   if (command === 'update') {
     installSkills(root, 'update');
+    const original = readOptional(agentsPath);
+    if (original !== undefined) {
+      const change = prepareAgentsFile(original, {}, 'update');
+      if (change.status === 'changed') applyChange(change, agentsPath, original);
+      if (change.status === 'conflict') console.warn(`Skipped AGENTS.md: ${change.reason}`);
+    }
     return;
   }
 
-  const agentsPath = join(root, 'AGENTS.md');
   const originalAgents = readOptional(agentsPath);
   const content = originalAgents ?? '';
   const existingChange = prepareAgentsFile(content, {});

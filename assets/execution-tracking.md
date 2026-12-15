@@ -1,0 +1,4 @@
+- After checking access, call `start_agent_execution` once per project request, including read-only analyses and requests that use no skill. Include `workTaskId` when known.
+- Read-only project work still uses execution tracking. Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden.
+- Reuse the same execution across skills. Pass its `executionId` on supported writes. Use `update_agent_execution_progress` only when useful.
+- Only the initiator calls `finish_agent_execution` once at the end (`completed`, `failed` or `cancelled`). Respect stop requests.

@@ -3,9 +3,9 @@ name: works-knowledge
 description: Find, write, or update reusable knowledge entries and guides in Works.
 ---
 
-- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
-- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+- Reuse the execution for this request. If none exists, call `start_agent_execution` after access checks, including for read-only analyses. Include `workTaskId` when known.
+- Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
+- Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
 - When the relevant knowledge base is known, use `list_knowledge_entries` with `filter: "state eq 'validated' or (state eq 'draft' and createdByCurrentUser eq true)"` to filter before reading.
 - To search across bases, use `search` with `entityType: knowledge_entry` and the relevant `productId` if one applies. To include standalone shared knowledge bases, scope the search to the configured workspace and omit `productId`. Verify the source base. `search` does not filter by state, so shortlist relevant results, read them with `get_knowledge_entry`, and check their `state` and `createdByCurrentUser`.

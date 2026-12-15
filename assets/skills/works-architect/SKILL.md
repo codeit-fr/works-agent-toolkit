@@ -3,9 +3,9 @@ name: works-architect
 description: Define the architecture of a new application, choose its technical components, or review which contracts to reuse in an existing application.
 ---
 
-- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
-- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+- Reuse the execution for this request. If none exists, call `start_agent_execution` after access checks, including for read-only analyses. Include `workTaskId` when known.
+- Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
+- Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
 ## New application
 

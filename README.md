@@ -47,8 +47,12 @@ npx "@codeitfr/works@experimental" init
 
 Connecte-toi ensuite à Works dans ton agent. Pour Codex, lance `codex mcp login works`. Dans Claude Code, approuve le serveur du projet puis ouvre `/mcp` et sélectionne Works. Dans Mistral Vibe, lance `/mcp login works`.
 
-Pour mettre à jour les skills officiels, lance la commande suivante depuis le même dossier. Elle utilise la version actuellement publiée sous `experimental` et laisse `AGENTS.md` intact.
+Pour mettre à jour les skills officiels, lance la commande suivante depuis le même dossier. Elle utilise la version actuellement publiée sous `experimental`.
 
 ```powershell
 npx "@codeitfr/works@experimental" update
 ```
+
+`update` ajoute une seule fois les consignes de suivi dans le bloc Works de `AGENTS.md`, en conservant les réglages et consignes locales. Si le fichier ou le bloc manque, si les balises sont invalides ou si le bloc mentionne déjà `start_agent_execution`, le fichier reste intact.
+
+Le suivi couvre aussi les analyses en lecture seule et les demandes sans skill. Il est désactivé si le suivi est indisponible ou si une consigne interdit explicitement le suivi ou toute écriture.

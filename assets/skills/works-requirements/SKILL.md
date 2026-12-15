@@ -3,9 +3,9 @@ name: works-requirements
 description: Write or revise verifiable functional requirements for a product in Works.
 ---
 
-- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
-- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+- Reuse the execution for this request. If none exists, call `start_agent_execution` after access checks, including for read-only analyses. Include `workTaskId` when known.
+- Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
+- Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
 - Read the feature and its requirements with `get_context` or `list_requirements` filtered by `featureId`. Reuse the requirement ID when the expected behavior changes. Attach each requirement to the feature it details; if no feature fits, use `works-mapping` first.
 - Write one concise, precise requirement per coherent product behavior. State the expected action, applicable conditions, and observable outcome. Keep required and optional fields and relevant validation rules for the same action together, even when they need separate test scenarios. Use separate requirements for distinct behaviors.

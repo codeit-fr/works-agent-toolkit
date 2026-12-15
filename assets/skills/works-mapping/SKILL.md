@@ -3,9 +3,9 @@ name: works-mapping
 description: Define the vision, or design, review, or reorganize the functional map of a product in Works.
 ---
 
-- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
-- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+- Reuse the execution for this request. If none exists, call `start_agent_execution` after access checks, including for read-only analyses. Include `workTaskId` when known.
+- Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
+- Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
 - Read the product vision with `get_product`, then read the map with `get_product_cartography` or the relevant branch with `get_context`. Inspect neighboring items before adding one.
 - The vision states why the product exists and the value it brings to users. If it answers "how", it is too detailed. If no vision exists, build it from the discovery inputs the user provides and record it with `set_product_vision` once the user approves it.

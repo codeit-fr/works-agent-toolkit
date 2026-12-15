@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 const startMarker = '<!-- works:begin -->';
 const endMarker = '<!-- works:end -->';
 const template = readFileSync(new URL('../assets/agents.md', import.meta.url), 'utf8').trimEnd();
+const tracking = readFileSync(new URL('../assets/execution-tracking.md', import.meta.url), 'utf8').trimEnd().split(/\r?\n/);
 
 export interface WorksBinding {
   instancePublicId: string;
@@ -18,14 +19,13 @@ export type AgentsFileChange =
   | { status: 'missing' }
   | { status: 'conflict'; content: string; reason: string };
 
-/** Prepare the initial installation in memory so the caller can review it. */
-export function prepareAgentsFile(content: string, settings: WorksInstructions): AgentsFileChange {
+export function prepareAgentsFile(content: string, settings: WorksInstructions, mode: 'init' | 'update' = 'init'): AgentsFileChange {
   const newline = content.includes('\r\n') ? '\r\n' : '\n';
   const starts = [...content.matchAll(/^\uFEFF?<!-- works:begin -->\r?$/gm)];
   const ends = [...content.matchAll(/^<!-- works:end -->\r?$/gm)];
 
   if (starts.length === 0 && ends.length === 0) {
-    if (settings.language === undefined) {
+    if (mode === 'update' || settings.language === undefined) {
       return { status: 'missing' };
     }
     const block = renderBlock(settings, settings.language, newline);
@@ -37,6 +37,13 @@ export function prepareAgentsFile(content: string, settings: WorksInstructions):
     return { status: 'conflict', content, reason: 'Expected one complete Works block.' };
   }
 
+  if (mode === 'update') {
+    const end = ends[0].index;
+    const block = content.slice(starts[0].index, end);
+    if (!block.includes('start_agent_execution')) {
+      return { status: 'changed', content: content.slice(0, end) + tracking.join(newline) + newline + content.slice(end) };
+    }
+  }
   return { status: 'unchanged', content };
 }
 
@@ -55,7 +62,7 @@ function renderBlock(settings: WorksInstructions, language: string, newline: str
     .filter((line) => !hasBinding || !line.includes(omittedPlaceholder))
     .map((line) => line.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => values[key] ?? placeholder));
 
-  return [startMarker, ...instructions, endMarker].join(newline);
+  return [startMarker, ...instructions, ...tracking, endMarker].join(newline);
 }
 
 function inlineValue(value: string, label: string): string {

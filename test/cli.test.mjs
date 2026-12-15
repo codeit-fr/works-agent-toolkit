@@ -37,7 +37,7 @@ test('initializes and updates in a directory without Git', (t) => {
   assert.equal(updated.status, 0, updated.stderr);
 });
 
-test('initializes at the Git root and leaves AGENTS.md unchanged on update', (t) => {
+test('initializes at the Git root and preserves an up-to-date AGENTS.md', (t) => {
   const root = makeRepository(t);
   const subdirectory = join(root, 'component');
   mkdirSync(subdirectory);
@@ -47,10 +47,18 @@ test('initializes at the Git root and leaves AGENTS.md unchanged on update', (t)
   const configPath = join(root, '.works.json');
   const agents = readFileSync(agentsPath, 'utf8');
   assert.match(agents, /Works product: `12`/);
+  assert.match(agents, /start_agent_execution.*read-only analyses.*no skill/);
+  assert.match(agents, /update_agent_execution_progress/);
+  assert.match(agents, /finish_agent_execution/);
   assert.match(agents, /Codex, Claude Code, and Mistral Vibe/);
   const sharedSkills = join(root, '.agents', 'skills');
   const claudeSkills = join(root, '.claude', 'skills');
   assert.equal(readdirSync(sharedSkills).length, 10);
+  for (const name of readdirSync(sharedSkills)) {
+    const skill = readFileSync(join(sharedSkills, name, 'SKILL.md'), 'utf8');
+    assert.match(skill, /start_agent_execution.*read-only analyses/);
+    assert.doesNotMatch(skill, /if available and writes are allowed/);
+  }
   assert.ok(lstatSync(claudeSkills).isSymbolicLink());
   assert.equal(realpathSync(claudeSkills), realpathSync(sharedSkills));
   assert.equal(existsSync(join(root, '.vibe', 'skills')), false);
@@ -64,6 +72,41 @@ test('initializes at the Git root and leaves AGENTS.md unchanged on update', (t)
   assert.equal(readFileSync(agentsPath, 'utf8'), edited);
   assert.equal(works(root, 'init').status, 0);
   assert.equal(readFileSync(agentsPath, 'utf8'), edited);
+});
+
+test('update adds tracking only once inside a customized legacy Works block', (t) => {
+  const root = makeRepository(t);
+  const path = join(root, 'AGENTS.md');
+  assert.equal(works(root, 'init', 'y\nexample\n5\n12\nFrench\n').status, 0);
+  const original = [
+    '\uFEFF# Local start_agent_execution notes', '<!-- works:begin -->', '## Works',
+    '- Works instance: `custom`. Project: `8`.', '- Works product: `42`.',
+    '- Language to use when writing in Works: German', '- Keep this instruction.',
+    '<!-- works:end -->', '## Other instructions',
+  ].join('\r\n');
+  writeFileSync(path, original);
+  const tracking = readFileSync(new URL('../assets/execution-tracking.md', import.meta.url), 'utf8')
+    .trimEnd().replace(/\r?\n/g, '\r\n');
+  const expected = original.replace('<!-- works:end -->', tracking + '\r\n<!-- works:end -->');
+  for (let i = 0; i < 2; i++) {
+    const result = works(root, 'update');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(path, 'utf8'), expected);
+  }
+});
+
+test('update skips missing, ambiguous or locally tracked Works blocks', (t) => {
+  const root = makeRepository(t);
+  const path = join(root, 'AGENTS.md');
+  assert.equal(works(root, 'init', 'n\nFrench\n').status, 0);
+  const block = '<!-- works:begin -->\n## Works\n<!-- works:end -->\n';
+  for (const original of ['# Local', '<!-- works:begin -->\n', block + block,
+    block.replace('## Works', 'Use start_agent_execution for this repository.')]) {
+    writeFileSync(path, original);
+    const result = works(root, 'update');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(path, 'utf8'), original);
+  }
 });
 
 test('previews additions, respects cancellation, and preserves local instructions', (t) => {

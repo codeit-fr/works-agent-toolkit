@@ -3,9 +3,9 @@ name: works-tasks
 description: Find, create, estimate, or track a development task in the configured Works project.
 ---
 
-- After access checks, start one project run with `start_agent_execution` if available and writes are allowed. Include `workTaskId` when known.
-- Reuse the same run across skills for this request. Pass its `executionId` on supported writes. Report progress with `update_agent_execution_progress` only when useful.
-- Only the initiating workflow calls `finish_agent_execution` at the end (completed, failed or cancelled). Respect read-only and stop requests.
+- Reuse the execution for this request. If none exists, call `start_agent_execution` after access checks, including for read-only analyses. Include `workTaskId` when known.
+- Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
+- Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
 Create a task by default only when the request involves development to be carried out. Record analysis, scoping, mapping, requirements, knowledge, decisions, and verification in their respective places. Create a task for those activities only if the user explicitly asks for one. When a request includes development and other work, scope the task to the development.
 
