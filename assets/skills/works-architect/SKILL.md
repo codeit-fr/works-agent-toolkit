@@ -7,6 +7,8 @@ description: Define the architecture of a new application, choose its technical 
 - Skip tracking if unavailable, if tracking is explicitly forbidden, or if all writes are forbidden. Respect read-only limits on project changes and stop requests.
 - Pass the same `executionId` on supported writes across skills. Use `update_agent_execution_progress` only when useful. Only the initiator calls `finish_agent_execution` once at the end (completed, failed or cancelled).
 
+Before proposing a design, use `works-knowledge` to read applicable common, technical and product guides, including standalone workspace bases. Briefly cite the guides and constraints. Report missing guidance and pause affected work if required guides are inaccessible.
+
 ## New application
 
 1. Start with the requested technologies and requirements. Find the organization's getting-started guides through `works-knowledge`, including standalone shared bases in the target workspace. If needed, find the architecture knowledge base with `list_knowledge_bases` and list its usable entries through `works-knowledge`.
@@ -15,7 +17,7 @@ description: Define the architecture of a new application, choose its technical 
 
 ## Existing application
 
-1. Identify the relevant technologies and contracts in the repository. Consult relevant shared knowledge bases first, then the dedicated base. Use `list_product_knowledge_bases` to find linked bases and `list_knowledge_bases` to understand their scope. Find and read the guides with `works-knowledge`. If linked bases are missing or insufficient, search the workspace's shared guides and check whether they apply to the product. If there is no dedicated product base, consult the repository and available decisions as well.
+1. Read the applicable repository instructions and identify the technologies and contracts in use. Check shared guides and product-specific guidance for each affected layer.
 2. Compare the change with accepted conventions and decisions. If existing contracts and mechanisms cover the change, identify which ones to reuse. Ask any questions that could affect interfaces, data, permissions, or operations. If the answer still determines the design, wait before starting development.
 
 ## Development handoff
